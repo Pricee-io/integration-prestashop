@@ -192,6 +192,7 @@ class Pricee extends Module
                 // inputs: let it fill its column like the text inputs.
                 'form_group_class' => 'pricee-fluid-input',
                 'label' => $this->l('Clé API'),
+                'desc' => $this->l('Laissez vide pour conserver la clé enregistrée.'),
             ];
             $inputs[] = $this->switchInput(
                 'PRICEE_WEBHOOK_ENABLED',
