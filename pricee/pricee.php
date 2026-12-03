@@ -209,10 +209,11 @@ class Pricee extends Module
             ];
             $inputs[] = [
                 'col' => 3,
-                'type' => 'text',
+                'type' => 'password',
                 'name' => 'PRICEE_WEBHOOK_SECRET',
+                'form_group_class' => 'pricee-fluid-input',
                 'label' => $this->l('Clé secrète webhook'),
-                'desc' => $this->l('Clé secrète pour valider la provenance des webhooks.'),
+                'desc' => $this->l('Clé secrète pour valider la provenance des webhooks. Laissez vide pour conserver la clé enregistrée.'),
             ];
         } else {
             $inputs[] = [

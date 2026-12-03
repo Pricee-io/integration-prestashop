@@ -110,6 +110,30 @@ class SettingsServiceTest extends IntegrationTestCase
         $this->assertSame('stored-key', $this->storedValue('PRICEE_API_KEY', null, null));
     }
 
+    public function testEmptyWebhookSecretKeepsTheStoredOne(): void
+    {
+        $this->setMultistore(false);
+        \Configuration::updateValue('PRICEE_WEBHOOK_SECRET', 'stored-secret');
+
+        $this->settings->save(['PRICEE_WEBHOOK_ENABLED' => '1', 'PRICEE_WEBHOOK_SECRET' => '']);
+
+        $this->assertSame('stored-secret', $this->storedValue('PRICEE_WEBHOOK_SECRET', null, null));
+    }
+
+    public function testFormValuesNeverGiveTheSecrets(): void
+    {
+        $this->setMultistore(false);
+        \Configuration::updateValue('PRICEE_CLIENT_ID', 'client');
+        \Configuration::updateValue('PRICEE_API_KEY', 'stored-key');
+        \Configuration::updateValue('PRICEE_WEBHOOK_SECRET', 'stored-secret');
+
+        $values = $this->settings->formValues();
+
+        $this->assertSame('client', $values['PRICEE_CLIENT_ID']);
+        $this->assertSame('', $values['PRICEE_API_KEY']);
+        $this->assertSame('', $values['PRICEE_WEBHOOK_SECRET']);
+    }
+
     public function testUpgradeMovesSharedCredentialsToTheShops(): void
     {
         $this->setMultistore(true);

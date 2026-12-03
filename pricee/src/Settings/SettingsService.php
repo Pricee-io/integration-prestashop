@@ -24,6 +24,8 @@ class SettingsService
 
     public const CREDENTIAL_KEYS = ['PRICEE_CLIENT_ID', 'PRICEE_API_KEY'];
     public const WEBHOOK_KEYS = ['PRICEE_WEBHOOK_ENABLED', 'PRICEE_WEBHOOK_SECRET'];
+    // Never written into the page: submitted empty, the saved value is kept
+    public const SECRET_KEYS = ['PRICEE_API_KEY', 'PRICEE_WEBHOOK_SECRET'];
 
     /**
      * Level the back-office context edits.
@@ -56,7 +58,8 @@ class SettingsService
     }
 
     /**
-     * Values shown in the form: the ones that apply in the context.
+     * Values shown in the form: the ones that apply in the context, secrets
+     * left empty.
      *
      * @return array<string, mixed>
      */
@@ -64,7 +67,7 @@ class SettingsService
     {
         $values = [];
         foreach (array_merge(self::CREDENTIAL_KEYS, self::WEBHOOK_KEYS) as $key) {
-            $values[$key] = \Configuration::get($key);
+            $values[$key] = in_array($key, self::SECRET_KEYS, true) ? '' : \Configuration::get($key);
         }
 
         return $values;
@@ -85,9 +88,9 @@ class SettingsService
         foreach (array_merge(self::CREDENTIAL_KEYS, self::WEBHOOK_KEYS) as $key) {
             $value = trim((string) ($values[$key] ?? ''));
 
-            // Password inputs are not repopulated by the form: an empty
-            // submitted value means "keep the current one", not "erase it"
-            if ('' === $value && 'PRICEE_API_KEY' === $key) {
+            // Secrets are not written into the form: an empty submitted
+            // value means "keep the current one", not "erase it"
+            if ('' === $value && in_array($key, self::SECRET_KEYS, true)) {
                 continue;
             }
 

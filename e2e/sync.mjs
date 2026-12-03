@@ -51,6 +51,23 @@ try {
     await page.locator('.alert-success', { hasText: 'Réglages enregistrés' }).waitFor();
     console.log('ok - settings saved');
 
+    // The saved API key and webhook secret are never written back into the page
+    const html = await page.content();
+    for (const [name, secret] of [['API key', 'e2e-key'], ['webhook secret', 'e2e-webhook-secret']]) {
+        if (html.includes(secret)) {
+            throw new Error(`the saved ${name} appears in the module page`);
+        }
+    }
+    console.log('ok - saved API key and webhook secret not shown');
+
+    // Saved again with both fields left empty: they are kept (the sync below
+    // logs in with the key, shop.php check-sync checks the secret)
+    await Promise.all([
+        page.waitForLoadState('load'),
+        page.locator('button[name="submitPriceeModule"]').click(),
+    ]);
+    await page.locator('.alert-success', { hasText: 'Réglages enregistrés' }).waitFor();
+
     // Sync of the test category: more products than one batch
     const checkbox = page.locator('.pricee-sync-categories:not([disabled]) .form-check', { hasText: `${category} (${products})` }).locator('input');
     await checkbox.check();
