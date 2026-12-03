@@ -93,9 +93,8 @@ for i in $(seq 1 240); do
             docker logs "$SHOP"; exit 1
         fi
     fi
-    code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/" || true)
-    if [ "$code" -ge 200 ] 2>/dev/null && [ "$code" -lt 400 ]; then
-        echo "Shop is up (HTTP $code)"
+    if curl -sf -o /dev/null "http://127.0.0.1:${PORT}/"; then
+        echo "Shop is up"
         break
     fi
     [ "$i" = 240 ] && { docker logs "$SHOP"; exit 1; }

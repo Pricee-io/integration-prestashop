@@ -104,13 +104,12 @@ jobs:
                 exit 1
               fi
             fi
-            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/ || true)
-            if [ "$code" -ge 200 ] 2>/dev/null && [ "$code" -lt 400 ]; then
-              echo "Shop is up (HTTP $code)"
+            if curl -sf -o /dev/null http://127.0.0.1:8081/; then
+              echo "Shop is up"
               exit 0
             fi
             if [ $((i % 12)) -eq 0 ]; then
-              echo "still waiting (front office HTTP $code)..."
+              echo "still waiting for the front office..."
             fi
             sleep 5
           done
@@ -123,15 +122,13 @@ jobs:
           docker run --rm -v "$PWD":/app -w /app/pricee pricee-dev composer dump-autoload
           docker cp pricee psapp:/var/www/html/modules/pricee
           docker exec psapp php bin/console prestashop:module install pricee
-          docker exec psapp php bin/console prestashop:module enable pricee || true
 
-      - name: Check the module is installed and active
+      # The console exits with 0 even when the install fails: PrestaShop tells
+      - name: Check the module is installed and active and the shop responds
         run: |
-          ACTIVE=$(docker exec psdb mariadb prestashop -uprestashop -pprestashop -N -e "SELECT active FROM ps_module WHERE name='pricee';")
-          echo "pricee active = $ACTIVE"
-          [ "$ACTIVE" = "1" ]
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/ || true)
-          echo "Front office HTTP $code, module is active"
+          docker cp e2e/shop.php psapp:/tmp/shop.php
+          docker exec psapp php /tmp/shop.php is-installed
+          curl -sf -o /dev/null http://127.0.0.1:8081/
 
       # Only the module: the tests run on the dev PrestaShop version only
       - name: Run PHPStan against this PrestaShop version
