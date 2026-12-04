@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration\Sync;
@@ -68,7 +79,7 @@ class SyncServiceTest extends IntegrationTestCase
     public function testDoesNotOfferCategoriesNotAssociatedWithTheShop(): void
     {
         $category = $this->createCategory('Pricee unassociated');
-        \Db::getInstance()->delete('category_shop', 'id_category = '.(int) $category->id.' AND id_shop = '.$this->shopId());
+        \Db::getInstance()->delete('category_shop', 'id_category = ' . (int) $category->id . ' AND id_shop = ' . $this->shopId());
 
         $this->assertNotContains((int) $category->id, SyncService::shopCategoryIds($this->shopId()));
     }
@@ -106,7 +117,7 @@ class SyncServiceTest extends IntegrationTestCase
         $category = $this->createCategory('Pricee category');
         $product = $this->createProduct('Pricee disabled here', 10, [(int) $category->id]);
         // Active in the default product table, disabled for this shop
-        \Db::getInstance()->update('product_shop', ['active' => 0], 'id_product = '.(int) $product->id.' AND id_shop = '.$this->shopId());
+        \Db::getInstance()->update('product_shop', ['active' => 0], 'id_product = ' . (int) $product->id . ' AND id_shop = ' . $this->shopId());
 
         $this->assertSame(0, $this->service->sync($this->shopId(), [(int) $category->id])['total']);
         $this->assertSame([], $this->sentExtIds());
@@ -116,7 +127,7 @@ class SyncServiceTest extends IntegrationTestCase
     {
         $category = $this->createCategory('Pricee category');
         $product = $this->createProduct('Pricee other shop product', 10, [(int) $category->id]);
-        \Db::getInstance()->delete('product_shop', 'id_product = '.(int) $product->id.' AND id_shop = '.$this->shopId());
+        \Db::getInstance()->delete('product_shop', 'id_product = ' . (int) $product->id . ' AND id_shop = ' . $this->shopId());
 
         $this->assertSame(0, $this->service->sync($this->shopId(), [(int) $category->id])['total']);
         $this->assertSame([], $this->sentExtIds());
@@ -273,7 +284,7 @@ class SyncServiceTest extends IntegrationTestCase
         $category = $this->createCategory('Pricee large category');
         $ids = [];
         for ($i = 1; $i <= 5; ++$i) {
-            $ids[] = (string) $this->createProduct('Pricee batch product '.$i, 10, [(int) $category->id])->id;
+            $ids[] = (string) $this->createProduct('Pricee batch product ' . $i, 10, [(int) $category->id])->id;
         }
 
         // Batches of 2, following the cursor like the module page does

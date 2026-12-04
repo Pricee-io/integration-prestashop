@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 /*
  * Integration tests run inside the PrestaShop container (see `make test`):
  * they boot the real PrestaShop install, whose autoloader is registered last
@@ -11,7 +22,7 @@
 
 $psRootDir = getenv('PS_ROOT_DIR') ?: '/var/www/html';
 
-if (!is_file($psRootDir.'/config/config.inc.php')) {
+if (!is_file($psRootDir . '/config/config.inc.php')) {
     fwrite(STDERR, "PrestaShop not found in {$psRootDir}: run the tests with `make test`.\n");
 
     exit(1);
@@ -21,9 +32,9 @@ if (!is_file($psRootDir.'/config/config.inc.php')) {
 // PHP 8 dev tools, while older PrestaShop versions run the tests on PHP 7.4
 // with a standalone PHPUnit (see the compatibility CI job)
 spl_autoload_register(function (string $class): void {
-    foreach (['PriceeIO\Tests\\' => __DIR__.'/', 'PriceeIO\\' => __DIR__.'/../pricee/src/'] as $prefix => $directory) {
+    foreach (['PriceeIO\Tests\\' => __DIR__ . '/', 'PriceeIO\\' => __DIR__ . '/../pricee/src/'] as $prefix => $directory) {
         if (0 === strpos($class, $prefix)) {
-            $file = $directory.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+            $file = $directory . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
             if (is_file($file)) {
                 require $file;
             }
@@ -35,10 +46,10 @@ spl_autoload_register(function (string $class): void {
 
 define('_PS_IN_TEST_', true);
 
-require_once $psRootDir.'/config/config.inc.php';
+require_once $psRootDir . '/config/config.inc.php';
 
 if (0 !== strpos(_DB_NAME_, 'test_')) {
-    fwrite(STDERR, 'Refusing to run the tests on the non-test database '._DB_NAME_.".\n");
+    fwrite(STDERR, 'Refusing to run the tests on the non-test database ' . _DB_NAME_ . ".\n");
 
     exit(1);
 }
@@ -46,7 +57,7 @@ if (0 !== strpos(_DB_NAME_, 'test_')) {
 // Module tables, in case the dev database the test one is copied from was
 // installed with an older version of the module (idempotent; run outside of
 // the test transactions, as creating a table commits)
-if (!include __DIR__.'/../pricee/sql/install.php') {
+if (!include __DIR__ . '/../pricee/sql/install.php') {
     fwrite(STDERR, "Could not create the module tables.\n");
 
     exit(1);

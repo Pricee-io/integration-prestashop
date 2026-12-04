@@ -1,8 +1,23 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Controller\Admin;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 use PriceeIO\Service\SyncService;
@@ -13,9 +28,8 @@ class SyncController extends FrameworkBundleAdminController
 {
     private SyncService $syncService;
 
-    public function __construct(
-        SyncService $syncService
-    ) {
+    public function __construct(SyncService $syncService)
+    {
         $this->syncService = $syncService;
     }
 
@@ -28,7 +42,7 @@ class SyncController extends FrameworkBundleAdminController
      */
     public static function token(int $idEmployee): string
     {
-        return hash_hmac('sha256', 'pricee-sync|'.$idEmployee, _COOKIE_KEY_);
+        return hash_hmac('sha256', 'pricee-sync|' . $idEmployee, _COOKIE_KEY_);
     }
 
     public function syncAction(Request $request): JsonResponse

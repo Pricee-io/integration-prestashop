@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration\Sync;
@@ -17,7 +28,7 @@ use PriceeIO\Service\ApiService;
  */
 class ApiServiceTest extends TestCase
 {
-    private const WEBSITE_ID = '/api/v1/websites/'.RecordingHttpClient::WEBSITE_UUID;
+    private const WEBSITE_ID = '/api/v1/websites/' . RecordingHttpClient::WEBSITE_UUID;
 
     private RecordingHttpClient $api;
 
@@ -70,7 +81,7 @@ class ApiServiceTest extends TestCase
 
         $this->service->createOrUpdateProduct('token', self::WEBSITE_ID, 'https://shop.example/p/new-name', '1');
 
-        $patches = $this->api->requestsTo('PATCH', 'website_products/'.$id);
+        $patches = $this->api->requestsTo('PATCH', 'website_products/' . $id);
         $this->assertCount(1, $patches);
         $this->assertSame(['url' => 'https://shop.example/p/new-name'], $patches[0]['json']);
     }
@@ -81,7 +92,7 @@ class ApiServiceTest extends TestCase
 
         $this->service->createOrUpdateProduct('token', self::WEBSITE_ID, 'https://shop.example/p/1', '1');
 
-        $patches = $this->api->requestsTo('PATCH', 'website_products/'.$id);
+        $patches = $this->api->requestsTo('PATCH', 'website_products/' . $id);
         $this->assertCount(1, $patches);
         $this->assertSame(['extId' => '1'], $patches[0]['json']);
         $this->assertSame([], $this->api->requestsTo('POST', 'website_products'));
@@ -119,6 +130,6 @@ class ApiServiceTest extends TestCase
         $this->api->addWebsite('https://shop.example');
 
         $this->assertSame('https://shop.example', $this->service->getWebsite('token', self::WEBSITE_ID)['url']);
-        $this->assertSame(['websites/'.RecordingHttpClient::WEBSITE_UUID], array_column($this->api->requestsTo('GET', 'websites'), 'path'));
+        $this->assertSame(['websites/' . RecordingHttpClient::WEBSITE_UUID], array_column($this->api->requestsTo('GET', 'websites'), 'path'));
     }
 }

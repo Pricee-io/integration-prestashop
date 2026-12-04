@@ -1,8 +1,23 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Webhook;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 /**
  * Price-update webhook received from Pricee (see the webhook contract in
@@ -95,7 +110,7 @@ class WebhookService
         foreach ($data as $index => $productData) {
             $product = $products[$index];
             if (null !== $product && $timesTargeted[(int) $product->id] > 1) {
-                \PrestaShopLogger::addLog('Pricee webhook: product ID '.$product->id.' is sent several times in the same call', 2);
+                \PrestaShopLogger::addLog('Pricee webhook: product ID ' . $product->id . ' is sent several times in the same call', 2);
                 $outcomes[] = self::SKIPPED_DUPLICATE;
 
                 continue;
@@ -120,7 +135,7 @@ class WebhookService
 
         $rawPrice = $productData['priceAmount'];
         if (!is_numeric($rawPrice) || (float) $rawPrice <= 0) {
-            return $this->skip(self::SKIPPED_INVALID_PRICE, 'invalid price '.print_r($rawPrice, true), $product);
+            return $this->skip(self::SKIPPED_INVALID_PRICE, 'invalid price ' . print_r($rawPrice, true), $product);
         }
 
         // Product prices are stored in the shop default currency: an amount in
@@ -128,7 +143,7 @@ class WebhookService
         $shopCurrency = new \Currency((int) \Configuration::get('PS_CURRENCY_DEFAULT', null, null, $idShop));
         $currency = $productData['priceCurrency'] ?? null;
         if (!is_string($currency) || strtoupper($currency) !== strtoupper((string) $shopCurrency->iso_code)) {
-            return $this->skip(self::SKIPPED_CURRENCY, 'price currency '.print_r($currency, true).' is not the shop currency '.$shopCurrency->iso_code, $product);
+            return $this->skip(self::SKIPPED_CURRENCY, 'price currency ' . print_r($currency, true) . ' is not the shop currency ' . $shopCurrency->iso_code, $product);
         }
 
         if (null === $product) {
@@ -138,7 +153,7 @@ class WebhookService
         // Multistore: the webhook endpoint belongs to one shop, only update
         // products that are actually associated with it
         if (!$product->isAssociatedToShop($idShop)) {
-            return $this->skip(self::SKIPPED_OTHER_SHOP, 'not associated with shop ID '.$idShop, $product);
+            return $this->skip(self::SKIPPED_OTHER_SHOP, 'not associated with shop ID ' . $idShop, $product);
         }
 
         // Visitors do not see a price Pricee could have read
@@ -194,14 +209,14 @@ class WebhookService
         }
 
         if (abs($displayedPrice - round((float) $readPrice, $precision)) >= 0.000001) {
-            return $this->skip(self::SKIPPED_PRICE_CHANGED_IN_SHOP, 'the shop price '.$displayedPrice.' is no longer the one Pricee read ('.$readPrice.')', $product);
+            return $this->skip(self::SKIPPED_PRICE_CHANGED_IN_SHOP, 'the shop price ' . $displayedPrice . ' is no longer the one Pricee read (' . $readPrice . ')', $product);
         }
 
         $newPrice = round((float) $rawPrice / $displayFactor, 6);
 
         // Never sell below the cost price
         if ((float) $product->wholesale_price > 0 && $newPrice < (float) $product->wholesale_price) {
-            return $this->skip(self::SKIPPED_BELOW_COST, 'new price '.$newPrice.' is below the cost price '.$product->wholesale_price, $product);
+            return $this->skip(self::SKIPPED_BELOW_COST, 'new price ' . $newPrice . ' is below the cost price ' . $product->wholesale_price, $product);
         }
 
         // The price per unit (e.g. per kg) keeps its ratio to the price. Since
@@ -221,7 +236,7 @@ class WebhookService
                 throw new \RuntimeException('could not save the product');
             }
         } catch (\Throwable $e) {
-            \PrestaShopLogger::addLog("Pricee webhook: price update failed for product ID {$product->id}: ".$e->getMessage(), 3);
+            \PrestaShopLogger::addLog("Pricee webhook: price update failed for product ID {$product->id}: " . $e->getMessage(), 3);
 
             return self::FAILED;
         }
@@ -233,7 +248,7 @@ class WebhookService
 
     private function skip(string $outcome, string $reason, ?\Product $product): string
     {
-        \PrestaShopLogger::addLog('Pricee webhook: product '.(null !== $product ? 'ID '.$product->id : 'not resolved').' skipped, '.$reason, 2);
+        \PrestaShopLogger::addLog('Pricee webhook: product ' . (null !== $product ? 'ID ' . $product->id : 'not resolved') . ' skipped, ' . $reason, 2);
 
         return $outcome;
     }
@@ -246,10 +261,10 @@ class WebhookService
     private function hasSpecificPrice(\Product $product, int $idShop): bool
     {
         return (bool) \Db::getInstance()->getValue(
-            'SELECT 1 FROM '._DB_PREFIX_.'specific_price
-            WHERE id_product IN (0, '.(int) $product->id.')
-            AND id_shop IN (0, '.$idShop.')
-            AND (`to` = \'0000-00-00 00:00:00\' OR `to` >= \''.pSQL(date('Y-m-d H:i:s')).'\')'
+            'SELECT 1 FROM ' . _DB_PREFIX_ . 'specific_price
+            WHERE id_product IN (0, ' . (int) $product->id . ')
+            AND id_shop IN (0, ' . $idShop . ')
+            AND (`to` = \'0000-00-00 00:00:00\' OR `to` >= \'' . pSQL(date('Y-m-d H:i:s')) . '\')'
         );
     }
 
@@ -287,15 +302,15 @@ class WebhookService
         }
 
         $db = \Db::getInstance();
-        $table = _DB_PREFIX_.self::NONCE_TABLE;
+        $table = _DB_PREFIX_ . self::NONCE_TABLE;
 
         // Expired nonces are forgotten: their payloads are refused as stale
-        $db->execute('DELETE FROM `'.$table.'` WHERE expires_at <= '.$now);
+        $db->execute('DELETE FROM `' . $table . '` WHERE expires_at <= ' . $now);
 
         foreach (array_keys($nonceHashes) as $nonceHash) {
             $inserted = $db->execute(
-                'INSERT IGNORE INTO `'.$table.'` (id_shop, nonce_hash, expires_at)
-                VALUES ('.$idShop.', \''.pSQL((string) $nonceHash).'\', '.($now + self::NONCE_TTL).')',
+                'INSERT IGNORE INTO `' . $table . '` (id_shop, nonce_hash, expires_at)
+                VALUES (' . $idShop . ', \'' . pSQL((string) $nonceHash) . '\', ' . ($now + self::NONCE_TTL) . ')',
                 false
             );
             if (!$inserted || 1 !== (int) $db->Affected_Rows()) {
@@ -318,7 +333,7 @@ class WebhookService
             // A stale extId must not fall back to the URL: it could match another product
             $product = is_numeric($extId) ? new \Product((int) $extId, false, null, $idShop) : null;
             if (null === $product || !\Validate::isLoadedObject($product)) {
-                \PrestaShopLogger::addLog('Pricee webhook: no product found for extId '.print_r($extId, true), 2);
+                \PrestaShopLogger::addLog('Pricee webhook: no product found for extId ' . print_r($extId, true), 2);
 
                 return null;
             }
@@ -374,7 +389,7 @@ class WebhookService
 
                 // <id>-[<id_product_attribute>-]<rewrite>.html
                 $prefixMatch = $idProduct === $idPrefix
-                    && ($matches[2] === $rewrite || 1 === preg_match('/^\d+-'.preg_quote($rewrite, '/').'$/', $matches[2]));
+                    && ($matches[2] === $rewrite || 1 === preg_match('/^\d+-' . preg_quote($rewrite, '/') . '$/', $matches[2]));
                 // <rewrite>-<id>.html
                 $suffixMatch = $idProduct === $idSuffix && $matches[3] === $rewrite;
                 if ($prefixMatch || $suffixMatch) {
@@ -383,7 +398,7 @@ class WebhookService
             }
         }
 
-        \PrestaShopLogger::addLog('Pricee webhook: no product matches URL '.$url, 2);
+        \PrestaShopLogger::addLog('Pricee webhook: no product matches URL ' . $url, 2);
 
         return null;
     }

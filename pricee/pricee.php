@@ -1,28 +1,15 @@
 <?php
-
 /**
- * 2007-2026 PrestaShop.
+ * Pricee.io PrestaShop module
  *
  * NOTICE OF LICENSE
  *
- * This source file is subject to the Academic Free License (AFL 3.0)
+ * This source file is subject to the MIT License
  * that is bundled with this package in the file LICENSE.txt.
- * It is also available through the world-wide-web at this URL:
- * http://opensource.org/licenses/afl-3.0.php
- * If you did not receive a copy of the license and are unable to
- * obtain it through the world-wide-web, please send an email
- * to license@prestashop.com so we can send you a copy immediately.
  *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize PrestaShop for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- *  @author    PrestaShop SA <contact@prestashop.com>
- *  @copyright 2007-2026 PrestaShop SA
- *  @license   http://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
- *  International Registered Trademark & Property of PrestaShop SA
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
  */
 use PriceeIO\Controller\Admin\SyncController;
 use PriceeIO\Service\SyncService;
@@ -33,7 +20,7 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-require_once __DIR__.'/vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 class Pricee extends Module
 {
@@ -70,7 +57,7 @@ class Pricee extends Module
         Configuration::updateValue('PRICEE_WEBHOOK_ENABLED', null);
         Configuration::updateValue('PRICEE_WEBHOOK_SECRET', null);
 
-        if (!include __DIR__.'/sql/install.php') {
+        if (!include __DIR__ . '/sql/install.php') {
             return false;
         }
 
@@ -88,7 +75,7 @@ class Pricee extends Module
         Configuration::deleteByName('PRICEE_WEBHOOK_NONCES');
         Configuration::deleteByName(SyncService::LOGIN_KEY);
 
-        include __DIR__.'/sql/uninstall.php';
+        include __DIR__ . '/sql/uninstall.php';
 
         return parent::uninstall();
     }
@@ -115,11 +102,11 @@ class Pricee extends Module
             'sync_token' => SyncController::token((int) $this->context->employee->id),
         ]);
 
-        $output = $notice.$this->context->smarty->fetch($this->local_path.'views/templates/admin/configure.tpl');
+        $output = $notice . $this->context->smarty->fetch($this->local_path . 'views/templates/admin/configure.tpl');
 
         $output .= $this->renderForm();
 
-        $output .= $this->context->smarty->fetch($this->local_path.'views/templates/admin/sync.tpl');
+        $output .= $this->context->smarty->fetch($this->local_path . 'views/templates/admin/sync.tpl');
 
         return $output;
     }
@@ -130,7 +117,7 @@ class Pricee extends Module
     public function hookDisplayBackOfficeHeader()
     {
         if (Tools::getValue('configure') == $this->name) {
-            $this->context->controller->addCSS($this->_path.'views/css/back.css');
+            $this->context->controller->addCSS($this->_path . 'views/css/back.css');
         }
     }
 
@@ -151,7 +138,7 @@ class Pricee extends Module
         $helper->identifier = $this->identifier;
         $helper->submit_action = 'submitPriceeModule';
         $helper->currentIndex = $this->context->link->getAdminLink('AdminModules', false)
-            .'&configure='.$this->name.'&tab_module='.$this->tab.'&module_name='.$this->name;
+            . '&configure=' . $this->name . '&tab_module=' . $this->tab . '&module_name=' . $this->name;
         $helper->token = Tools::getAdminTokenLite('AdminModules');
 
         $values = $settings->formValues();
@@ -221,15 +208,13 @@ class Pricee extends Module
                 'type' => 'html',
                 'name' => 'PRICEE_SHOP_ONLY',
                 'label' => $this->l('Réglages'),
-                'html_content' => '<div class="alert alert-info">'
-                    .htmlspecialchars($this->l('Les identifiants Pricee et le webhook se configurent boutique par boutique, car chaque boutique a son propre site web, sa propre clé API et son propre webhook sur Pricee.io : sélectionnez une boutique dans le sélecteur de boutiques en haut de page pour les configurer.'), ENT_QUOTES, 'UTF-8')
-                    .'</div>',
+                'html_content' => $this->context->smarty->fetch($this->local_path . 'views/templates/admin/shop_only.tpl'),
             ];
         }
 
         $form = [
             'legend' => [
-                'title' => $this->l('Configuration').' — '.$this->scopeLabel($scope),
+                'title' => $this->l('Configuration') . ' — ' . $this->scopeLabel($scope),
                 'icon' => 'icon-cogs',
             ],
             'input' => $inputs,
@@ -276,8 +261,8 @@ class Pricee extends Module
             'name' => $name,
             'is_bool' => true,
             'values' => [
-                ['id' => $name.'_on', 'value' => 1, 'label' => $this->l('Oui')],
-                ['id' => $name.'_off', 'value' => 0, 'label' => $this->l('Non')],
+                ['id' => $name . '_on', 'value' => 1, 'label' => $this->l('Oui')],
+                ['id' => $name . '_off', 'value' => 0, 'label' => $this->l('Non')],
             ],
             'desc' => $desc,
         ];
@@ -367,17 +352,17 @@ class Pricee extends Module
 
         $rows = Db::getInstance()->executeS(
             'SELECT c.id_category, cl.name, c.active
-            FROM '._DB_PREFIX_.'category c
-            INNER JOIN '._DB_PREFIX_.'category_lang cl ON cl.id_category = c.id_category
-                AND cl.id_lang = '.$idLang.' AND cl.id_shop = '.$idShop.'
-            WHERE c.id_category IN ('.implode(',', $idCategories).')
+            FROM ' . _DB_PREFIX_ . 'category c
+            INNER JOIN ' . _DB_PREFIX_ . 'category_lang cl ON cl.id_category = c.id_category
+                AND cl.id_lang = ' . $idLang . ' AND cl.id_shop = ' . $idShop . '
+            WHERE c.id_category IN (' . implode(',', $idCategories) . ')
             ORDER BY c.nleft'
         );
 
         $counts = [];
         $countRows = Db::getInstance()->executeS(
             'SELECT cp.id_category, COUNT(DISTINCT cp.id_product) AS product_count
-            FROM '.SyncService::shopProductsSql($idShop).'
+            FROM ' . SyncService::shopProductsSql($idShop) . '
             GROUP BY cp.id_category'
         );
         foreach ($countRows ?: [] as $countRow) {

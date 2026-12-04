@@ -2,6 +2,7 @@
   "name": "priceeio/integration-prestashop",
   "type": "prestashop-module",
   "description": "PrestaShop integration with Pricee.io",
+  "license": "MIT",
   "require": {
     "php": ">=7.4"
   },

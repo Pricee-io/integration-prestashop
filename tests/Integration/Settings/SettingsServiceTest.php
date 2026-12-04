@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration\Settings;
@@ -190,10 +201,10 @@ class SettingsServiceTest extends IntegrationTestCase
     private function storedValue(string $key, ?int $idShopGroup, ?int $idShop): ?string
     {
         // A shop-level row also carries the shop's group: only the shop decides
-        $where = 'name = \''.pSQL($key).'\''
-            .(null === $idShop ? ' AND id_shop_group '.(null === $idShopGroup ? 'IS NULL' : '= '.$idShopGroup) : '')
-            .' AND id_shop '.(null === $idShop ? 'IS NULL' : '= '.$idShop);
-        $value = \Db::getInstance()->getValue('SELECT value FROM '._DB_PREFIX_.'configuration WHERE '.$where);
+        $where = 'name = \'' . pSQL($key) . '\''
+            . (null === $idShop ? ' AND id_shop_group ' . (null === $idShopGroup ? 'IS NULL' : '= ' . $idShopGroup) : '')
+            . ' AND id_shop ' . (null === $idShop ? 'IS NULL' : '= ' . $idShop);
+        $value = \Db::getInstance()->getValue('SELECT value FROM ' . _DB_PREFIX_ . 'configuration WHERE ' . $where);
 
         return false === $value ? null : (string) $value;
     }
@@ -204,7 +215,7 @@ class SettingsServiceTest extends IntegrationTestCase
     private function shopLevelKeys(): array
     {
         return array_column(\Db::getInstance()->executeS(
-            'SELECT name FROM '._DB_PREFIX_."configuration WHERE name LIKE 'PRICEE\\_%' AND id_shop IS NOT NULL"
+            'SELECT name FROM ' . _DB_PREFIX_ . "configuration WHERE name LIKE 'PRICEE\\_%' AND id_shop IS NOT NULL"
         ) ?: [], 'name');
     }
 }

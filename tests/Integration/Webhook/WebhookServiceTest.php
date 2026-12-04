@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration\Webhook;
@@ -82,7 +93,7 @@ class WebhookServiceTest extends IntegrationTestCase
 
         // Same JSON content, different bytes: the signature no longer matches
         $this->assertRejected(401, 'Invalid signature', function () use ($body, $signature) {
-            $this->service->handle($body.' ', $signature, $this->shopId());
+            $this->service->handle($body . ' ', $signature, $this->shopId());
         });
     }
 
@@ -221,7 +232,7 @@ class WebhookServiceTest extends IntegrationTestCase
 
         $outcomes = $this->send([$this->entry([
             'extId' => '999999999',
-            'url' => 'https://shop.example/index.php?controller=product&id_product='.$product->id,
+            'url' => 'https://shop.example/index.php?controller=product&id_product=' . $product->id,
         ])]);
 
         $this->assertSame([WebhookService::SKIPPED_UNKNOWN_PRODUCT], $outcomes);
@@ -234,7 +245,7 @@ class WebhookServiceTest extends IntegrationTestCase
 
         $outcomes = $this->send([$this->entry([
             'extId' => null,
-            'url' => 'https://shop.example/index.php?controller=product&id_product='.$product->id,
+            'url' => 'https://shop.example/index.php?controller=product&id_product=' . $product->id,
         ])]);
 
         $this->assertSame([WebhookService::UPDATED_PRICE], $outcomes);
@@ -246,7 +257,7 @@ class WebhookServiceTest extends IntegrationTestCase
         $product = $this->createProduct('Pricee Rewrite Product');
 
         $outcomes = $this->send([
-            $this->entry(['extId' => null, 'url' => 'https://shop.example/fr/accueil/'.$product->id.'-pricee-rewrite-product.html']),
+            $this->entry(['extId' => null, 'url' => 'https://shop.example/fr/accueil/' . $product->id . '-pricee-rewrite-product.html']),
         ]);
 
         $this->assertSame([WebhookService::UPDATED_PRICE], $outcomes);
@@ -258,7 +269,7 @@ class WebhookServiceTest extends IntegrationTestCase
         $product = $this->createProduct('Pricee Rewrite Product');
 
         $outcomes = $this->send([
-            $this->entry(['extId' => null, 'url' => 'https://shop.example/'.$product->id.'-some-other-product.html']),
+            $this->entry(['extId' => null, 'url' => 'https://shop.example/' . $product->id . '-some-other-product.html']),
         ]);
 
         $this->assertSame([WebhookService::SKIPPED_UNKNOWN_PRODUCT], $outcomes);
@@ -270,7 +281,7 @@ class WebhookServiceTest extends IntegrationTestCase
         $product = $this->createProduct('Pricee Rewrite Product');
 
         $outcomes = $this->send([
-            $this->entry(['extId' => null, 'url' => 'https://shop.example/'.$product->id.'-other-pricee-rewrite-product.html']),
+            $this->entry(['extId' => null, 'url' => 'https://shop.example/' . $product->id . '-other-pricee-rewrite-product.html']),
         ]);
 
         $this->assertSame([WebhookService::SKIPPED_UNKNOWN_PRODUCT], $outcomes);
@@ -282,7 +293,7 @@ class WebhookServiceTest extends IntegrationTestCase
         $product = $this->createProduct('Pricee Rewrite Product');
 
         $outcomes = $this->send([
-            $this->entry(['extId' => null, 'url' => 'https://shop.example/'.$product->id.'-12-pricee-rewrite-product.html']),
+            $this->entry(['extId' => null, 'url' => 'https://shop.example/' . $product->id . '-12-pricee-rewrite-product.html']),
         ]);
 
         $this->assertSame([WebhookService::UPDATED_PRICE], $outcomes);
@@ -291,7 +302,7 @@ class WebhookServiceTest extends IntegrationTestCase
     public function testProductNotAssociatedWithTheShopIsSkipped(): void
     {
         $product = $this->createProduct();
-        \Db::getInstance()->delete('product_shop', 'id_product = '.(int) $product->id.' AND id_shop = '.$this->shopId());
+        \Db::getInstance()->delete('product_shop', 'id_product = ' . (int) $product->id . ' AND id_shop = ' . $this->shopId());
         $this->resetCaches();
 
         $this->assertSame([WebhookService::SKIPPED_OTHER_SHOP], $this->send([$this->entry(['extId' => (string) $product->id])]));
@@ -421,7 +432,7 @@ class WebhookServiceTest extends IntegrationTestCase
         $this->assertSame($before, $this->specificPriceRow((int) $promotion->id), 'the promotion must not change');
         $this->assertSame(
             [(int) $promotion->id],
-            array_map('intval', array_column(\Db::getInstance()->executeS('SELECT id_specific_price FROM '._DB_PREFIX_.'specific_price WHERE id_product IN (0, '.(int) $product->id.')') ?: [], 'id_specific_price')),
+            array_map('intval', array_column(\Db::getInstance()->executeS('SELECT id_specific_price FROM ' . _DB_PREFIX_ . 'specific_price WHERE id_product IN (0, ' . (int) $product->id . ')') ?: [], 'id_specific_price')),
             'no promotion is added'
         );
     }
@@ -503,7 +514,7 @@ class WebhookServiceTest extends IntegrationTestCase
     public function testVisitorGroupDiscountSkipsTheUpdate(): void
     {
         $product = $this->createProduct();
-        \Db::getInstance()->update('group', ['reduction' => 5], 'id_group = '.(int) \Configuration::get('PS_UNIDENTIFIED_GROUP'));
+        \Db::getInstance()->update('group', ['reduction' => 5], 'id_group = ' . (int) \Configuration::get('PS_UNIDENTIFIED_GROUP'));
         $this->resetCaches();
 
         $this->assertSame([WebhookService::SKIPPED_GROUP_DISCOUNT], $this->send([$this->entry(['extId' => (string) $product->id])]));
@@ -570,7 +581,7 @@ class WebhookServiceTest extends IntegrationTestCase
     {
         $product = $this->createProduct();
         $this->setConfiguration('PS_GROUP_FEATURE_ACTIVE', 1);
-        \Db::getInstance()->update('group', ['show_prices' => 0], 'id_group = '.(int) \Configuration::get('PS_UNIDENTIFIED_GROUP'));
+        \Db::getInstance()->update('group', ['show_prices' => 0], 'id_group = ' . (int) \Configuration::get('PS_UNIDENTIFIED_GROUP'));
         $this->resetCaches();
 
         $this->assertSame([WebhookService::SKIPPED_PRICE_NOT_SHOWN], $this->send([$this->entry(['extId' => (string) $product->id])]));
@@ -667,7 +678,7 @@ class WebhookServiceTest extends IntegrationTestCase
             $this->entry(['extId' => (string) $product->id, 'priceAmount' => 7]),
             $this->entry(['extId' => (string) $other->id, 'priceAmount' => 7]),
             // Same product again, matched by URL this time
-            $this->entry(['extId' => null, 'url' => 'https://shop.example/'.$product->id.'-pricee-twice-product.html', 'priceAmount' => 6]),
+            $this->entry(['extId' => null, 'url' => 'https://shop.example/' . $product->id . '-pricee-twice-product.html', 'priceAmount' => 6]),
         ]);
 
         $this->assertSame([WebhookService::SKIPPED_DUPLICATE, WebhookService::UPDATED_PRICE, WebhookService::SKIPPED_DUPLICATE], $outcomes);
@@ -760,7 +771,7 @@ class WebhookServiceTest extends IntegrationTestCase
     private function assertProductPrice(\Product $product, float $expected): void
     {
         $price = (float) \Db::getInstance()->getValue(
-            'SELECT price FROM '._DB_PREFIX_.'product_shop WHERE id_product = '.(int) $product->id.' AND id_shop = '.$this->shopId()
+            'SELECT price FROM ' . _DB_PREFIX_ . 'product_shop WHERE id_product = ' . (int) $product->id . ' AND id_shop = ' . $this->shopId()
         );
 
         $this->assertEqualsWithDelta($expected, $price, 0.000001);
@@ -768,8 +779,8 @@ class WebhookServiceTest extends IntegrationTestCase
 
     private function resetProductPrice(\Product $product, float $price): void
     {
-        \Db::getInstance()->update('product_shop', ['price' => $price], 'id_product = '.(int) $product->id);
-        \Db::getInstance()->update('product', ['price' => $price], 'id_product = '.(int) $product->id);
+        \Db::getInstance()->update('product_shop', ['price' => $price], 'id_product = ' . (int) $product->id);
+        \Db::getInstance()->update('product', ['price' => $price], 'id_product = ' . (int) $product->id);
         $this->resetCaches();
     }
 
@@ -778,6 +789,6 @@ class WebhookServiceTest extends IntegrationTestCase
      */
     private function specificPriceRow(int $idSpecificPrice): array
     {
-        return \Db::getInstance()->getRow('SELECT * FROM '._DB_PREFIX_.'specific_price WHERE id_specific_price = '.$idSpecificPrice) ?: [];
+        return \Db::getInstance()->getRow('SELECT * FROM ' . _DB_PREFIX_ . 'specific_price WHERE id_specific_price = ' . $idSpecificPrice) ?: [];
     }
 }

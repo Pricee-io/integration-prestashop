@@ -1,8 +1,23 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Service;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
@@ -14,9 +29,8 @@ class ApiService
 
     private HttpClientInterface $httpClient;
 
-    public function __construct(
-        HttpClientInterface $httpClient
-    ) {
+    public function __construct(HttpClientInterface $httpClient)
+    {
         $this->httpClient = $httpClient;
     }
 
@@ -40,7 +54,7 @@ class ApiService
     public function login(string $clientId, string $apiKey): array
     {
         try {
-            $response = $this->httpClient->request('POST', $this->baseUrl().'login', [
+            $response = $this->httpClient->request('POST', $this->baseUrl() . 'login', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'X-CLIENT-ID' => $clientId,
@@ -51,11 +65,7 @@ class ApiService
             $status = $response->getStatusCode();
 
             if (200 !== $status) {
-                throw new \RuntimeException(sprintf(
-                    'Failed to login with API key. Status: %d. Response: %s',
-                    $status,
-                    $response->getContent(false),
-                ));
+                throw new \RuntimeException(sprintf('Failed to login with API key. Status: %d. Response: %s', $status, $response->getContent(false)));
             }
 
             $data = $response->toArray(false);
@@ -69,7 +79,7 @@ class ApiService
                 'website' => isset($data['website']) && is_string($data['website']) ? $data['website'] : null,
             ];
         } catch (ClientExceptionInterface|TransportExceptionInterface $e) {
-            throw new \RuntimeException('Failed to fetch bearer token: '.$e->getMessage(), 0, $e);
+            throw new \RuntimeException('Failed to fetch bearer token: ' . $e->getMessage(), 0, $e);
         }
     }
 
@@ -82,26 +92,22 @@ class ApiService
     public function getWebsite(string $bearer, string $websiteId): array
     {
         try {
-            $response = $this->httpClient->request('GET', $this->baseUrl().'websites/'.$this->extractUuid($websiteId), [
+            $response = $this->httpClient->request('GET', $this->baseUrl() . 'websites/' . $this->extractUuid($websiteId), [
                 'headers' => [
                     'Accept' => 'application/ld+json',
-                    'Authorization' => 'Bearer '.$bearer,
+                    'Authorization' => 'Bearer ' . $bearer,
                 ],
             ]);
 
             $status = $response->getStatusCode();
             if (200 !== $status) {
                 // The status as code: a 401 tells a reused token has expired
-                throw new \RuntimeException(sprintf(
-                    'Failed to fetch the website of the API key. Status: %d. Response: %s',
-                    $status,
-                    $response->getContent(false),
-                ), $status);
+                throw new \RuntimeException(sprintf('Failed to fetch the website of the API key. Status: %d. Response: %s', $status, $response->getContent(false)), $status);
             }
 
             return $response->toArray(false);
         } catch (ClientExceptionInterface|TransportExceptionInterface $e) {
-            throw new \RuntimeException('Failed to fetch the website of the API key: '.$e->getMessage(), 0, $e);
+            throw new \RuntimeException('Failed to fetch the website of the API key: ' . $e->getMessage(), 0, $e);
         }
     }
 
@@ -113,12 +119,8 @@ class ApiService
      * extId existed are adopted via a fallback lookup by URL, and get their
      * extId set so later syncs match them directly.
      */
-    public function createOrUpdateProduct(
-        string $bearer,
-        string $websiteId,
-        string $productUrl,
-        string $productExtId
-    ): void {
+    public function createOrUpdateProduct(string $bearer, string $websiteId, string $productUrl, string $productExtId): void
+    {
         $websiteUuid = $this->extractUuid($websiteId);
 
         try {
@@ -147,20 +149,16 @@ class ApiService
                 }
 
                 if (!empty($patch)) {
-                    $updateResponse = $this->httpClient->request('PATCH', $this->baseUrl().'website_products/'.$existing['id'], [
+                    $updateResponse = $this->httpClient->request('PATCH', $this->baseUrl() . 'website_products/' . $existing['id'], [
                         'headers' => [
                             'Content-Type' => 'application/merge-patch+json',
-                            'Authorization' => 'Bearer '.$bearer,
+                            'Authorization' => 'Bearer ' . $bearer,
                         ],
                         'json' => $patch,
                     ]);
 
                     if (200 !== $updateResponse->getStatusCode()) {
-                        throw new \RuntimeException(sprintf(
-                            'Failed to update product. Status: %d. Response: %s',
-                            $updateResponse->getStatusCode(),
-                            $updateResponse->getContent(false)
-                        ));
+                        throw new \RuntimeException(sprintf('Failed to update product. Status: %d. Response: %s', $updateResponse->getStatusCode(), $updateResponse->getContent(false)));
                     }
                 }
 
@@ -168,10 +166,10 @@ class ApiService
             }
 
             // Product does not exist: create it
-            $createResponse = $this->httpClient->request('POST', $this->baseUrl().'website_products', [
+            $createResponse = $this->httpClient->request('POST', $this->baseUrl() . 'website_products', [
                 'headers' => [
                     'Content-Type' => 'application/ld+json',
-                    'Authorization' => 'Bearer '.$bearer,
+                    'Authorization' => 'Bearer ' . $bearer,
                 ],
                 'json' => [
                     'website' => $websiteId,
@@ -180,14 +178,10 @@ class ApiService
                 ],
             ]);
             if (201 !== $createResponse->getStatusCode()) {
-                throw new \RuntimeException(sprintf(
-                    'Failed to create product. Status: %d. Response: %s',
-                    $createResponse->getStatusCode(),
-                    $createResponse->getContent(false)
-                ));
+                throw new \RuntimeException(sprintf('Failed to create product. Status: %d. Response: %s', $createResponse->getStatusCode(), $createResponse->getContent(false)));
             }
         } catch (ClientExceptionInterface|TransportExceptionInterface $e) {
-            throw new \RuntimeException('Failed to create/update product: '.$e->getMessage(), 0, $e);
+            throw new \RuntimeException('Failed to create/update product: ' . $e->getMessage(), 0, $e);
         }
     }
 
@@ -199,7 +193,7 @@ class ApiService
     {
         $baseUrl = getenv('PRICEE_API_BASE_URL');
 
-        return is_string($baseUrl) && '' !== $baseUrl ? rtrim($baseUrl, '/').'/' : self::DEFAULT_BASE_URL;
+        return is_string($baseUrl) && '' !== $baseUrl ? rtrim($baseUrl, '/') . '/' : self::DEFAULT_BASE_URL;
     }
 
     /**
@@ -214,18 +208,14 @@ class ApiService
             $filterKey => $filterValue,
         ]);
 
-        $response = $this->httpClient->request('GET', $this->baseUrl().'website_products?'.$queryParams, [
+        $response = $this->httpClient->request('GET', $this->baseUrl() . 'website_products?' . $queryParams, [
             'headers' => [
-                'Authorization' => 'Bearer '.$bearer,
+                'Authorization' => 'Bearer ' . $bearer,
             ],
         ]);
 
         if (200 !== $response->getStatusCode()) {
-            throw new \RuntimeException(sprintf(
-                'Failed to lookup product. Status: %d. Response: %s',
-                $response->getStatusCode(),
-                $response->getContent(false)
-            ));
+            throw new \RuntimeException(sprintf('Failed to lookup product. Status: %d. Response: %s', $response->getStatusCode(), $response->getContent(false)));
         }
 
         $products = $response->toArray(false)['member'] ?? [];

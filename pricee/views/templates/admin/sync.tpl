@@ -1,27 +1,15 @@
 {*
-* 2007-2026 PrestaShop
-*
-* NOTICE OF LICENSE
-*
-* This source file is subject to the Academic Free License (AFL 3.0)
-* that is bundled with this package in the file LICENSE.txt.
-* It is also available through the world-wide-web at this URL:
-* http://opensource.org/licenses/afl-3.0.php
-* If you did not receive a copy of the license and are unable to
-* obtain it through the world-wide-web, please send an email
-* to license@prestashop.com so we can send you a copy immediately.
-*
-* DISCLAIMER
-*
-* Do not edit or add to this file if you wish to upgrade PrestaShop to newer
-* versions in the future. If you wish to customize PrestaShop for your
-* needs please refer to http://www.prestashop.com for more information.
-*
-*  @author    PrestaShop SA <contact@prestashop.com>
-*  @copyright 2007-2026 PrestaShop SA
-*  @license   http://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
-*  International Registered Trademark & Property of PrestaShop SA
-*}
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ *}
 
 <div class="panel">
     <h3><i class="icon icon-refresh"></i> {l s='Synchronisation' mod='pricee'}</h3>
@@ -35,31 +23,31 @@
         </div>
         <div id="pricee-sync-result" class="mt-2 mb-4"></div>
 
-        <input type="hidden" name="sync_token" value="{$sync_token}">
+        <input type="hidden" name="sync_token" value="{$sync_token|escape:'html':'UTF-8'}">
 
         {if $shops|@count > 1}
             <div class="form-group">
                 <label for="pricee-sync-shop">{l s='Boutique à synchroniser' mod='pricee'}</label>
                 <select id="pricee-sync-shop" name="id_shop" class="form-control">
                     {foreach from=$shops item=shop}
-                        <option value="{$shop.id_shop}"{if $shop.id_shop == $current_shop_id} selected{/if}>{$shop.name|escape:'html':'UTF-8'}</option>
+                        <option value="{$shop.id_shop|intval}"{if $shop.id_shop == $current_shop_id} selected{/if}>{$shop.name|escape:'html':'UTF-8'}</option>
                     {/foreach}
                 </select>
             </div>
         {else}
-            <input type="hidden" name="id_shop" value="{$current_shop_id}">
+            <input type="hidden" name="id_shop" value="{$current_shop_id|intval}">
         {/if}
 
         {foreach from=$shops item=shop}
-            <fieldset class="pricee-sync-categories{if $shop.id_shop != $current_shop_id} d-none{/if}" data-shop="{$shop.id_shop}"{if $shop.id_shop != $current_shop_id} disabled{/if}>
+            <fieldset class="pricee-sync-categories{if $shop.id_shop != $current_shop_id} d-none{/if}" data-shop="{$shop.id_shop|intval}"{if $shop.id_shop != $current_shop_id} disabled{/if}>
                 {foreach from=$shop.categories item=category}
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox"
                             name="categories[]"
-                            value="{$category.id_category}"
-                            id="category-{$shop.id_shop}-{$category.id_category}">
-                        <label class="form-check-label{if !$category.active} text-muted{/if}" for="category-{$shop.id_shop}-{$category.id_category}">
-                            {$category.name|escape:'html':'UTF-8'} ({$category.product_count}){if !$category.active} — {l s='désactivée' mod='pricee'}{/if}
+                            value="{$category.id_category|intval}"
+                            id="category-{$shop.id_shop|intval}-{$category.id_category|intval}">
+                        <label class="form-check-label{if !$category.active} text-muted{/if}" for="category-{$shop.id_shop|intval}-{$category.id_category|intval}">
+                            {$category.name|escape:'html':'UTF-8'} ({$category.product_count|intval}){if !$category.active} — {l s='désactivée' mod='pricee'}{/if}
                         </label>
                     </div>
                 {/foreach}
@@ -144,7 +132,7 @@ document.getElementById('pricee-sync-form').addEventListener('submit', function(
         var body = new FormData(form);
         body.append('after_id', afterId);
 
-        fetch('{$ajax_sync_link}', { method: 'POST', body: body, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        fetch('{$ajax_sync_link|escape:'javascript':'UTF-8'}', { method: 'POST', body: body, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function(response) {
                 return response.json();
             })

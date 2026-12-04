@@ -1,8 +1,23 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Settings;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 /**
  * Module settings and the level they are saved at in multistore (see
@@ -141,15 +156,15 @@ class SettingsService
             ]);
         }
 
-        \Db::getInstance()->delete('configuration', 'name IN ('.$this->keysSql(self::CREDENTIAL_KEYS).') AND id_shop IS NULL');
+        \Db::getInstance()->delete('configuration', 'name IN (' . $this->keysSql(self::CREDENTIAL_KEYS) . ') AND id_shop IS NULL');
         \Configuration::loadConfiguration();
     }
 
     private function shopHasOwnValue(string $key, int $idShop): bool
     {
         return (bool) \Db::getInstance()->getValue(
-            'SELECT 1 FROM '._DB_PREFIX_.'configuration
-            WHERE name = \''.pSQL($key).'\' AND id_shop = '.$idShop
+            'SELECT 1 FROM ' . _DB_PREFIX_ . 'configuration
+            WHERE name = \'' . pSQL($key) . '\' AND id_shop = ' . $idShop
         );
     }
 
@@ -158,6 +173,6 @@ class SettingsService
      */
     private function keysSql(array $keys): string
     {
-        return implode(',', array_map(fn (string $key) => "'".pSQL($key)."'", $keys));
+        return implode(',', array_map(fn (string $key) => "'" . pSQL($key) . "'", $keys));
     }
 }

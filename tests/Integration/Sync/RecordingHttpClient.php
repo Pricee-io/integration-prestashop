@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration\Sync;
@@ -29,7 +40,7 @@ class RecordingHttpClient
     public array $products = [];
 
     /** IRI of the website the API key is scoped to, returned at login */
-    public ?string $scopedWebsite = '/api/v1/websites/'.self::WEBSITE_UUID;
+    public ?string $scopedWebsite = '/api/v1/websites/' . self::WEBSITE_UUID;
 
     /** Token returned at login */
     public string $token = 'test-token';
@@ -56,7 +67,7 @@ class RecordingHttpClient
             $this->requests[] = ['method' => $method, 'path' => $path, 'query' => $query, 'json' => $json];
 
             $authorization = $options['normalized_headers']['authorization'][0] ?? '';
-            if (null !== $this->refusedToken && 'Authorization: Bearer '.$this->refusedToken === $authorization) {
+            if (null !== $this->refusedToken && 'Authorization: Bearer ' . $this->refusedToken === $authorization) {
                 return $this->json(['message' => 'Expired JWT Token'], 401);
             }
 
@@ -77,20 +88,20 @@ class RecordingHttpClient
 
     public function addWebsite(string $url): void
     {
-        $this->websites[] = ['@id' => '/api/v1/websites/'.self::WEBSITE_UUID, 'id' => self::WEBSITE_UUID, 'url' => $url];
+        $this->websites[] = ['@id' => '/api/v1/websites/' . self::WEBSITE_UUID, 'id' => self::WEBSITE_UUID, 'url' => $url];
     }
 
     public function addProduct(string $url, ?string $extId): string
     {
         $id = sprintf('22222222-2222-4222-8222-%012d', $this->nextId++);
-        $this->products[] = ['@id' => '/api/v1/website_products/'.$id, 'id' => $id, 'url' => rtrim($url, '/'), 'extId' => $extId];
+        $this->products[] = ['@id' => '/api/v1/website_products/' . $id, 'id' => $id, 'url' => rtrim($url, '/'), 'extId' => $extId];
 
         return $id;
     }
 
     /**
      * @param array<string, string> $query
-     * @param mixed                 $json
+     * @param mixed $json
      */
     private function respond(string $method, string $path, array $query, $json): MockResponse
     {
@@ -108,7 +119,7 @@ class RecordingHttpClient
             }
 
             return null !== $this->keyWebsiteUrl
-                ? $this->json(['@id' => '/api/v1/websites/'.$id, 'id' => $id, 'url' => $this->keyWebsiteUrl])
+                ? $this->json(['@id' => '/api/v1/websites/' . $id, 'id' => $id, 'url' => $this->keyWebsiteUrl])
                 : $this->json(['detail' => 'Not Found'], 404);
         }
 
@@ -141,7 +152,7 @@ class RecordingHttpClient
 
         if ('PATCH' === $method && 0 === strpos($path, 'website_products/')) {
             foreach ($this->products as &$product) {
-                if ('website_products/'.$product['id'] === $path) {
+                if ('website_products/' . $product['id'] === $path) {
                     if (isset($json['url'])) {
                         $product['url'] = rtrim((string) $json['url'], '/');
                     }
@@ -156,7 +167,7 @@ class RecordingHttpClient
             return $this->json([], 404);
         }
 
-        return $this->json(['error' => 'unexpected request '.$method.' '.$path], 500);
+        return $this->json(['error' => 'unexpected request ' . $method . ' ' . $path], 500);
     }
 
     /**

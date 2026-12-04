@@ -1,8 +1,23 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Service;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class SyncService
 {
@@ -19,9 +34,8 @@ class SyncService
     private const LOGIN_TTL = 2700;
     private ApiService $apiService;
 
-    public function __construct(
-        ApiService $apiService
-    ) {
+    public function __construct(ApiService $apiService)
+    {
         $this->apiService = $apiService;
     }
 
@@ -65,7 +79,7 @@ class SyncService
             try {
                 $login = $this->login($idShop, $clientId, $apiKey, $fresh);
             } catch (\Throwable $e) {
-                \PrestaShopLogger::addLog('Pricee sync (shop '.$idShop.'): '.$e->getMessage(), 3);
+                \PrestaShopLogger::addLog('Pricee sync (shop ' . $idShop . '): ' . $e->getMessage(), 3);
 
                 throw $e;
             }
@@ -75,7 +89,7 @@ class SyncService
             $websiteId = $login['website'];
             if (null === $websiteId) {
                 $message = 'This API key is not tied to a website. Create an API key from the Integrations page of this shop\'s website on Pricee.';
-                \PrestaShopLogger::addLog('Pricee sync (shop '.$idShop.'): '.$message, 3);
+                \PrestaShopLogger::addLog('Pricee sync (shop ' . $idShop . '): ' . $message, 3);
 
                 throw new \RuntimeException($message);
             }
@@ -90,7 +104,7 @@ class SyncService
 
                     continue;
                 }
-                \PrestaShopLogger::addLog('Pricee sync (shop '.$idShop.'): '.$e->getMessage(), 3);
+                \PrestaShopLogger::addLog('Pricee sync (shop ' . $idShop . '): ' . $e->getMessage(), 3);
 
                 throw $e;
             }
@@ -103,7 +117,7 @@ class SyncService
                 $keyWebsiteUrl,
                 $normalizedWebsiteUrl
             );
-            \PrestaShopLogger::addLog('Pricee sync (shop '.$idShop.'): '.$message, 3);
+            \PrestaShopLogger::addLog('Pricee sync (shop ' . $idShop . '): ' . $message, 3);
 
             throw new \RuntimeException($message);
         }
@@ -119,7 +133,7 @@ class SyncService
             } catch (\Exception $e) {
                 // log the error and go to the next product
                 ++$failed;
-                \PrestaShopLogger::addLog('Pricee sync: failed to sync product ID '.$product->id.': '.$e->getMessage(), 3);
+                \PrestaShopLogger::addLog('Pricee sync: failed to sync product ID ' . $product->id . ': ' . $e->getMessage(), 3);
             }
 
             unset($product);
@@ -149,10 +163,10 @@ class SyncService
     {
         $rows = \Db::getInstance()->executeS(
             'SELECT c.id_category
-            FROM '._DB_PREFIX_.'category c
-            INNER JOIN '._DB_PREFIX_.'category_shop cs ON cs.id_category = c.id_category AND cs.id_shop = '.(int) $idShop.'
-            INNER JOIN '._DB_PREFIX_.'shop s ON s.id_shop = '.(int) $idShop.'
-            INNER JOIN '._DB_PREFIX_.'category home ON home.id_category = s.id_category
+            FROM ' . _DB_PREFIX_ . 'category c
+            INNER JOIN ' . _DB_PREFIX_ . 'category_shop cs ON cs.id_category = c.id_category AND cs.id_shop = ' . (int) $idShop . '
+            INNER JOIN ' . _DB_PREFIX_ . 'shop s ON s.id_shop = ' . (int) $idShop . '
+            INNER JOIN ' . _DB_PREFIX_ . 'category home ON home.id_category = s.id_category
             WHERE c.nleft > home.nleft AND c.nright < home.nright
             ORDER BY c.nleft'
         );
@@ -168,8 +182,8 @@ class SyncService
      */
     public static function shopProductsSql(int $idShop): string
     {
-        return _DB_PREFIX_.'category_product cp
-            INNER JOIN '._DB_PREFIX_.'product_shop ps ON ps.id_product = cp.id_product AND ps.id_shop = '.(int) $idShop.'
+        return _DB_PREFIX_ . 'category_product cp
+            INNER JOIN ' . _DB_PREFIX_ . 'product_shop ps ON ps.id_product = cp.id_product AND ps.id_shop = ' . (int) $idShop . '
             WHERE ps.active = 1';
     }
 
@@ -184,7 +198,7 @@ class SyncService
     private function login(int $idShop, string $clientId, string $apiKey, bool $fresh): array
     {
         $idShopGroup = (int) \Shop::getGroupFromShop($idShop);
-        $keyHash = hash('sha256', $clientId.'|'.$apiKey);
+        $keyHash = hash('sha256', $clientId . '|' . $apiKey);
 
         $stored = json_decode((string) \Configuration::get(self::LOGIN_KEY, null, $idShopGroup, $idShop), true);
         if (!$fresh && is_array($stored) && ($stored['key'] ?? null) === $keyHash
@@ -259,8 +273,8 @@ class SyncService
 
         return (int) \Db::getInstance()->getValue(
             'SELECT COUNT(DISTINCT cp.id_product)
-            FROM '.self::shopProductsSql($idShop).'
-            AND cp.id_category IN ('.implode(',', $idCategories).')'
+            FROM ' . self::shopProductsSql($idShop) . '
+            AND cp.id_category IN (' . implode(',', $idCategories) . ')'
         );
     }
 
@@ -280,11 +294,11 @@ class SyncService
 
         $rows = \Db::getInstance()->executeS(
             'SELECT DISTINCT cp.id_product
-            FROM '.self::shopProductsSql($idShop).'
-            AND cp.id_category IN ('.implode(',', $idCategories).')
-            AND cp.id_product > '.$afterId.'
+            FROM ' . self::shopProductsSql($idShop) . '
+            AND cp.id_category IN (' . implode(',', $idCategories) . ')
+            AND cp.id_product > ' . $afterId . '
             ORDER BY cp.id_product
-            LIMIT '.$limit
+            LIMIT ' . $limit
         );
 
         return array_map('intval', array_column($rows ?: [], 'id_product'));

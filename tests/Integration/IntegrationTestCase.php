@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * Pricee.io PrestaShop module
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the MIT License
+ * that is bundled with this package in the file LICENSE.txt.
+ *
+ * @author    Pricee.io <hello@pricee.io>
+ * @copyright 2026 Pricee.io
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 declare(strict_types=1);
 
 namespace PriceeIO\Tests\Integration;
@@ -140,7 +151,7 @@ abstract class IntegrationTestCase extends TestCase
      */
     protected function otherShopId(): int
     {
-        $idShop = (int) \Db::getInstance()->getValue('SELECT id_shop FROM '._DB_PREFIX_.'shop WHERE id_shop != '.$this->shopId());
+        $idShop = (int) \Db::getInstance()->getValue('SELECT id_shop FROM ' . _DB_PREFIX_ . 'shop WHERE id_shop != ' . $this->shopId());
         if ($idShop > 0) {
             return $idShop;
         }
@@ -260,7 +271,7 @@ abstract class IntegrationTestCase extends TestCase
     protected function setVisitorPricesTaxIncluded(bool $taxIncluded): void
     {
         $idGroup = (int) \Configuration::get('PS_UNIDENTIFIED_GROUP');
-        \Db::getInstance()->update('group', ['price_display_method' => $taxIncluded ? PS_TAX_INC : PS_TAX_EXC], 'id_group = '.$idGroup);
+        \Db::getInstance()->update('group', ['price_display_method' => $taxIncluded ? PS_TAX_INC : PS_TAX_EXC], 'id_group = ' . $idGroup);
         $this->setConfiguration('PS_TAX', 1);
     }
 
